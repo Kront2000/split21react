@@ -22,6 +22,7 @@ export default function Home() {
                 <Button to="/game/pvp">Играть онлайн</Button>
                 <Button to="/leader-board">Зал славы</Button>
                 <Button to="/rules">Правила</Button>
+                <Button to="history">История игр</Button>
                 {!isLogin && <Button to="/register">Войти</Button>}
             </div>
         </div>

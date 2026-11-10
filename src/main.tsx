@@ -13,6 +13,7 @@ import Register from './pages/Register/Register'
 import Leaderboard from './pages/Leaderboard/Leaderboard'
 import Toast from '@/src/components/shared/Toast/Toast'
 import Loggin from './pages/Login/Login'
+import History from './pages/History/History'
 
 
 const router = createBrowserRouter([
@@ -34,6 +35,10 @@ const router = createBrowserRouter([
       {
         path: "/rules",
         element: <Rules />
+      },
+      {
+        path: "/history",
+        element: <History />
       },
       {
         path: "/login",

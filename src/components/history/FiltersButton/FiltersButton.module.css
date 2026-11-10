@@ -1,0 +1,17 @@
+.button {
+    padding: 6px;
+    border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.074);
+    color: rgb(158, 157, 157);
+    font-size: 20px;
+}
+
+.active {
+    border-color: rgba(255, 255, 255, 0.284);
+    color: var(--color-text);
+}
+
+.text {
+    color: var(--color-text);
+    font-size: 20px;
+}

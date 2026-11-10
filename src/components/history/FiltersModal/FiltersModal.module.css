@@ -1,0 +1,62 @@
+.filters {
+    position: absolute;
+    left: 50%;
+    top: 10%;
+    max-width: 1000px;
+    translate: -50% 50%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    z-index: 100;
+    background: var(--color-gray);
+    border: 1px solid rgba(178, 177, 177, 0.17);
+    border-radius: 6px;
+    min-width: 300px;
+    display: flex;
+    gap: 30px;
+    transition: opacity 150ms ease-in-out;
+}
+
+.flex {
+    align-items: center;
+    gap: 10px;
+    display: flex;
+}
+
+.form-container {
+    display: flex;
+    flex-direction: column;
+    justify-content: start;
+    gap: 15px;
+    width: 100%;
+}
+
+.text {
+    color: var(--color-text);
+    font-size: 20px;
+
+}
+
+.submit {
+    color: var(--color-text);
+    font-size: 20px;
+    padding: 6px;
+    border-radius: 6px;
+    border: 1px rgba(255, 255, 255, 0.316) solid;
+    width: fit-content;
+    
+}
+
+.close {
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.input-block {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}

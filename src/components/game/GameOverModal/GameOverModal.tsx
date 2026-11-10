@@ -1,21 +1,23 @@
 import styles from './GameOverModal.module.css'
 import Button from '@/src/components/shared/Button/Button'
 
+import { ReactNode } from 'react'
+
 interface Props {
-    message: {message: string, win?: "user" | "enemy"}
+    message: string
     show: boolean
-    startGame?: () => void
+    onClick?: () => void,
+    children?: ReactNode
+    img?: string
 }
 
-export default function GameOverModal({message, show, startGame}: Props){
+export default function GameModal({message, show, onClick, children, img}: Props){
     return (
-        <div onClick={startGame} className={styles.overlay + " " + (show == true ?  " " : styles.hidden)}>
+        <div onClick={onClick} className={styles.overlay + " " + (show == true ?  " " : styles.hidden)}>
             <div className={styles.modal}>
-                <img className={styles.modal__img} src={message.win == 'user' ? 'src/assets/image/happycat.jpg' : 'src/assets/image/sadcat.jpg'} alt="" />
-                <p className={styles.text}>{message.message}</p>
-                <p className={styles.text}>{message.win}</p>
-                <Button onClick={startGame}>Начать заново</Button>
-                <Button to="/rules">Правила</Button>
+                {img && <img className={styles.modal__img} src={img} alt="" />}
+                <p className={styles.text}>{message}</p>
+                {children}
             </div>
         </div>
     )

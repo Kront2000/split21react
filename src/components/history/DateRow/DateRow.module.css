@@ -1,0 +1,49 @@
+.dropdown {
+    display: grid;
+    grid-template-rows: 1fr;
+    position: relative;
+    padding-bottom: 20px;
+    padding-top: 20px;
+    transition:
+        grid-template-rows 300ms ease-in-out,
+        opacity 300ms ease-in-out;
+}
+
+.dropdown-inner {
+    min-height: 0;
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+    padding: 8px;
+    gap: 10px;
+}
+
+.close {
+    opacity: 0;
+    grid-template-rows: 0fr;
+    padding-bottom: 0px;
+    padding-top: 0px;
+}
+
+.row {
+    padding: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-radius: 6px;
+    border: 0.5px solid rgba(255, 255, 255, 0.059);
+    background: rgba(36, 36, 36, 0.163);
+    backdrop-filter: blur(4px);
+    transition: all 150ms ease-in-out;
+}
+
+.row__date {
+    display: flex;
+    gap: 8px;
+}
+
+.text {
+    color: var(--color-text);
+    font-size: 20px;
+}

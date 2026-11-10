@@ -1,0 +1,26 @@
+.row{
+    display: flex;
+    widows: 100;
+    border-bottom: 1px rgb(85, 85, 85) solid;
+    justify-content: space-between;
+    background: rgba(36, 36, 36, 0.363);
+    border-radius: 6px;
+    border: 0.5px solid rgba(255, 255, 255, 0.059);
+    padding: 6px;
+    transition: translate 170ms ease-in-out;
+}
+
+.row:hover {
+    translate: 5px -5px;
+    border-bottom: 1px rgb(133, 132, 132) solid;
+}
+
+.left-path{
+    display: flex;
+    gap: 7px;
+}
+
+.text {
+    color: var(--color-text);
+    font-size: 20px;
+}

@@ -10,6 +10,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import * as cookie from '@/src/utils/cookie';
 import { useNavigate } from 'react-router';
 import LoadingOverModal from '@/src/components/game/LoadingOverModal/LoadingOverModal';
+import happycat from '@/src/assets/image/happycat.jpg'
+import sadcat from '@/src/assets/image/sadcat.jpg'
 
 interface Card {
     id: number;
@@ -121,7 +123,10 @@ export default function PVPGame() {
     return (
         <div className={styles.screen}>
             <Background speed="10000s" opacity="40%" />
-            <GameOverModal show={showModal} message={modalMessage} startGame={startGame} />
+            <GameOverModal show={showModal} message={modalMessage.message} onClick={startGame} img={modalMessage.win == "user" ? happycat : sadcat}>
+                <Button onClick={startGame}>Начать заново</Button>
+                <Button to="/rules">Правила</Button>
+            </GameOverModal>
             <LoadingOverModal show={showFoundedOverModal} message='Запускаем нейросеть'/>
 
             <div className={styles['game-palce']}>

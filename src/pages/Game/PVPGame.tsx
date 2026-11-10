@@ -10,6 +10,9 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import * as cookie from '@/src/utils/cookie';
 import { useNavigate } from 'react-router';
 import LoadingOverModal from '@/src/components/game/LoadingOverModal/LoadingOverModal';
+import happycat from '@/src/assets/image/happycat.jpg'
+import sadcat from '@/src/assets/image/sadcat.jpg'
+import where from '@/src/assets/image/where.jpg'
 
 interface Card {
     id: number;
@@ -51,8 +54,8 @@ export default function PVPGame() {
                 setWhoseTurn(parseMessage.whoseTurn)
             }
             if (parseMessage.info) {
-                if (parseMessage.info === "game over") {
-                    navigate("/")
+                if (parseMessage.info === "enemy dicsonected") {
+                    setEnemyIsLeave(true)
                 }
             }
             if (parseMessage.enemyName) {
@@ -108,6 +111,7 @@ export default function PVPGame() {
         setMessage('')
         setShowModal(false)
         setWhoseTurn('start')
+        setCountMainDeck(0)
     }
 
     const [userDeck, setUserDeck] = useState<Card[]>([])
@@ -118,11 +122,18 @@ export default function PVPGame() {
     const [whoseTurn, setWhoseTurn] = useState("user")
     const [countMainDeck, setCountMainDeck] = useState(0)
     const [showFoundedOverModal, setShowFoundedOverModal] = useState(false)
+    const [enemyisLeave, setEnemyIsLeave] = useState(false)
     return (
         <div className={styles.screen}>
             <Background speed="10000s" opacity="40%" />
-            <GameOverModal show={showModal} message={modalMessage} startGame={startGame} />
-            <LoadingOverModal show={showFoundedOverModal} message='Ищем соперника...'/>
+            <GameOverModal show={showModal} message={modalMessage.message} onClick={startGame} img={modalMessage.win == "user" ? happycat : sadcat}>
+                <Button onClick={startGame}>Начать заново</Button>
+                <Button to="/rules">Правила</Button>
+            </GameOverModal>
+            <GameOverModal show={enemyisLeave} message={"Противник вышел из игры"} onClick={() => navigate("/")} img={where}>
+                <Button onClick={() => navigate("/")}>Вернуться в меню</Button>
+            </GameOverModal>
+            <LoadingOverModal show={showFoundedOverModal} message='Ищем соперника...' />
 
             <div className={styles['game-palce']}>
                 <div className={styles['user-zone']}>
