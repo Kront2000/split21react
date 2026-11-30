@@ -10,8 +10,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import * as cookie from '@/src/utils/cookie';
 import { useNavigate } from 'react-router';
 import LoadingOverModal from '@/src/components/game/LoadingOverModal/LoadingOverModal';
-import happycat from '@/src/assets/image/happycat.jpg'
-import sadcat from '@/src/assets/image/sadcat.jpg'
+import cardAnimation from '@/src/components/shared/Loader/Loader.module.css'
 
 interface Card {
     id: number;
@@ -22,15 +21,21 @@ interface Card {
 
 interface modalMessage {
     message: string
-    win?: "user" | "enemy"
 }
 
 export default function PVPGame() {
     const wsRef = useRef<WebSocket>(null)
+    const revealTimersRef = useRef<number[]>([])
     const type = "ai"
     const [enemyName, setEnemyName] = useState<undefined | string>(undefined)
     const [enemyRating, setEnemyRating] = useState<undefined | string>(undefined)
     let navigate = useNavigate();
+
+    function clearRevealTimers() {
+        revealTimersRef.current.forEach((timer) => window.clearTimeout(timer))
+        revealTimersRef.current = []
+    }
+
     useEffect(() => {
         console.log(cookie.getCookie("accessToken"))
         console.log(document.cookie)
@@ -67,12 +72,10 @@ export default function PVPGame() {
             if (parseMessage.enemyMessage) {
                 setMessage(parseMessage.enemyMessage)
             }
-            if (parseMessage.countOfDeckEnemy) {
-                let array = []
-                for (let i = 0; i < parseMessage.countOfDeckEnemy; i++) {
-                    array.push(i)
-                }
-                setCardsCountOfEnemy(array)
+            if (typeof parseMessage.countOfDeckEnemy === "number") {
+                setEnemyCards(Array.from({ length: parseMessage.countOfDeckEnemy }, () => ({
+                    revealed: false
+                })))
             }
             if (parseMessage.userDeck) {
                 setUserDeck(parseMessage.userDeck)
@@ -86,13 +89,39 @@ export default function PVPGame() {
                 }
             }
             if (parseMessage.winMessage) {
-                setModalMessage({ message: parseMessage.winMessage, win: parseMessage.win })
-                setTimeout(() => {
+                clearRevealTimers()
+                const enemyDeck: Card[] = Array.isArray(parseMessage.enemyDeck) ? parseMessage.enemyDeck : []
+                setEnemyCards(enemyDeck.map((card) => ({ card, revealed: false })))
+                setModalMessage({ message: parseMessage.winMessage })
+                setIsGameFinished(true)
+                setActiveRevealCard(null)
+
+                if (enemyDeck.length === 0) {
                     setShowModal(true)
-                }, 3000)
+                } else {
+                    const revealDelay = 1100
+                    enemyDeck.forEach((_, index) => {
+                        const startDelay = index * revealDelay
+                        revealTimersRef.current.push(window.setTimeout(() => {
+                            setActiveRevealCard(index)
+                        }, startDelay))
+                        revealTimersRef.current.push(window.setTimeout(() => {
+                            setEnemyCards((cards) => cards.map((card, cardIndex) => (
+                                cardIndex === index ? { ...card, revealed: true } : card
+                            )))
+                        }, startDelay + 800))
+                        revealTimersRef.current.push(window.setTimeout(() => {
+                            setActiveRevealCard((activeCard) => activeCard === index ? null : activeCard)
+                        }, startDelay + 1000))
+                    })
+                    revealTimersRef.current.push(window.setTimeout(() => {
+                        setShowModal(true)
+                    }, enemyDeck.length * revealDelay + 500))
+                }
             }
         }
         return () => {
+            clearRevealTimers()
             socket.close();
         }
 
@@ -105,15 +134,20 @@ export default function PVPGame() {
     }, [])
 
     function startGame() {
+        clearRevealTimers()
         setUserDeck([])
-        setCardsCountOfEnemy([])
+        setEnemyCards([])
+        setActiveRevealCard(null)
+        setIsGameFinished(false)
         setMessage('')
         setShowModal(false)
         setWhoseTurn('start')
     }
 
     const [userDeck, setUserDeck] = useState<Card[]>([])
-    const [cardsCountOfEnemy, setCardsCountOfEnemy] = useState<number[]>([])
+    const [enemyCards, setEnemyCards] = useState<{ card?: Card; revealed: boolean }[]>([])
+    const [activeRevealCard, setActiveRevealCard] = useState<number | null>(null)
+    const [isGameFinished, setIsGameFinished] = useState(false)
     const [modalMessage, setModalMessage] = useState<modalMessage>({ message: "" });
     const [message, setMessage] = useState('');
     const [showModal, setShowModal] = useState(false)
@@ -123,7 +157,38 @@ export default function PVPGame() {
     return (
         <div className={styles.screen}>
             <Background speed="10000s" opacity="40%" />
-            <GameOverModal show={showModal} message={modalMessage.message} onClick={startGame} img={modalMessage.win == "user" ? happycat : sadcat}>
+            <GameOverModal
+                show={showModal}
+                message={modalMessage.message}
+            >
+                <div className={styles['game-result-cards']}>
+                    <div className={styles['game-result-deck']}>
+                        <p className={styles.text}>Ваши карты</p>
+                        <div className={styles['game-result-deck__cards']}>
+                            {userDeck.map((card) => (
+                                <Card
+                                    key={card.id}
+                                    nominal={card.name}
+                                    suit={card.suit}
+                                    className={styles['game-result-card']}
+                                />
+                            ))}
+                        </div>
+                    </div>
+                    <div className={styles['game-result-deck']}>
+                        <p className={styles.text}>Карты соперника</p>
+                        <div className={styles['game-result-deck__cards']}>
+                            {enemyCards.map(({ card }) => card && (
+                                <Card
+                                    key={card.id}
+                                    nominal={card.name}
+                                    suit={card.suit}
+                                    className={styles['game-result-card']}
+                                />
+                            ))}
+                        </div>
+                    </div>
+                </div>
                 <Button onClick={startGame}>Начать заново</Button>
                 <Button to="/rules">Правила</Button>
             </GameOverModal>
@@ -132,7 +197,19 @@ export default function PVPGame() {
             <div className={styles['game-palce']}>
                 <div className={styles['user-zone']}>
                     <div className={styles['user-zone__card-grid']}>
-                        {cardsCountOfEnemy.map((i) => <Card side='back' key={i} />)}
+                        {enemyCards.map((enemyCard, index) => (
+                            <Card
+                                key={index}
+                                side={enemyCard.revealed ? 'front' : 'back'}
+                                nominal={enemyCard.card?.name}
+                                suit={enemyCard.card?.suit}
+                                className={`${cardAnimation.card} ${activeRevealCard === index ? cardAnimation.spin : ''}`}
+                                style={{
+                                    transition: activeRevealCard === index ? 'all 1s ease-in' : 'none',
+                                    transform: activeRevealCard === index ? 'rotate(1080deg)' : undefined
+                                }}
+                            />
+                        ))}
                     </div>
                     {whoseTurn !== 'start' && whoseTurn !== 'waiting' && <Enemy name={enemyName} rating={enemyRating} message={message} />}
                 </div>
@@ -147,8 +224,8 @@ export default function PVPGame() {
                             </div>
                         </div>
                         <div className={styles['info-container__buttons-container']}>
-                            {whoseTurn == 'user' && <Button onClick={() => { send("take") }} color="succes" afterIcon={<Take />}>Взять карту</Button>}
-                            {whoseTurn == 'user' && <Button onClick={() => { send("pass") }} color="error" afterIcon={<Exit />}>Хватит</Button>}
+                            {whoseTurn == 'user' && !isGameFinished && <Button onClick={() => { send("take") }} color="succes" afterIcon={<Take />}>Взять карту</Button>}
+                            {whoseTurn == 'user' && !isGameFinished && <Button onClick={() => { send("pass") }} color="error" afterIcon={<Exit />}>Хватит</Button>}
                             {whoseTurn == 'start' && <Button onClick={() => { send("start"); setWhoseTurn("waiting") }} color="succes" >Начать</Button>}
                         </div>
                     </div>

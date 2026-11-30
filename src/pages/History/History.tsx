@@ -20,6 +20,9 @@ export interface Game {
     player2_id?: {
         login: string
     } | null,
+    winner_id?: {
+        login: string
+    } | null,
     result: "win" | "defeat" | "draw"
 
 }
@@ -34,7 +37,7 @@ type GamesByDate = Map<string, Game[]>
 
 export interface Filters {
     type?: undefined | "ai" | "pvp"
-    result?: undefined | "win" | "defeat"
+    result?: undefined | "win" | "defeat" | "draw"
     from?: string
     to?: string
 }
@@ -70,7 +73,12 @@ export default function Hsitory() {
                 console.log(filters)
                 const history = JSON.parse(await data.text())
                 const games: Game[] = history.map((game: any) => ({
-                    ...game, result: game.winner_id && game.winner_id.login == body.login ? "win" : "defeat",
+                    ...game,
+                    result: game.winner_id?.login === "Ничья"
+                        ? "draw"
+                        : game.winner_id?.login === body.login
+                            ? "win"
+                            : "defeat",
                     ended_at: game.ended_at ? new Date(game.ended_at) : null,
                 }))
                 const map: GamesByDate = new Map()

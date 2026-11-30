@@ -6,8 +6,11 @@ import useToast from '@/src/stores/toast'
 
 
 interface UserData {
+    id: number
     login: string
     score: number
+    role: "player" | "admin"
+    is_banned: boolean
 }
 
 export default function Profile() {
@@ -66,6 +69,7 @@ export default function Profile() {
                         <p className={styles["main-block__text"]}>{playerData?.score}</p>
                     </div>
                 </div>
+                {playerData?.role === "admin" && <Button to="/admin" style={{ padding: "2px 5px" }}>Админка</Button>}
                 <Button onClick={logOut} style={{ padding: "2px 5px" }}>Выйти</Button>
             </div>
 

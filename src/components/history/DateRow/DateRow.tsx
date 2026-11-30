@@ -44,7 +44,15 @@ export default function DateRow({ games }: Props) {
         <div className={style["dropdown"] + " " + (isOpen ? " " : style.close)}>
             <div className={style['dropdown-inner']}>
                 {games.map((game, index) =>
-                    game.ended_at && <HistoryWidget key={index} id={game.id} type={game.game_type} result={game.result} date={game.ended_at} player1Name={game.player1_id?.login} player2Name={game.player2_id?.login} />
+                    game.ended_at && <HistoryWidget
+                        key={index}
+                        id={game.id}
+                        type={game.game_type}
+                        result={game.result}
+                        date={game.ended_at}
+                        player1Name={game.player1_id?.login}
+                        player2Name={game.player2_id?.login}
+                    />
                 )}
             </div>
         </div>

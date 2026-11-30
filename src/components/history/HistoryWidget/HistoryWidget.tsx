@@ -1,4 +1,4 @@
-import { Activity, useState } from "react"
+import { useState } from "react"
 import Defeat from "../../icons/Defeat"
 import style from "./HistoryWidget.module.css"
 import DropDown from "../../icons/DropDown"
@@ -67,7 +67,8 @@ export default function HistoryWidget({ id, date, type, result, player1Name, pla
                 <p className={style.text}>{type}</p>
             </div>
             <div className={style["flex"]}>
-                {result == "win" ? <Victory className={style["icon--mini"]} /> : <Defeat className={style["icon--mini"]} />}
+                {result == "win" && <Victory className={style["icon--mini"]} />}
+                {result == "defeat" && <Defeat className={style["icon--mini"]} />}
                 <p className={style.text}>{mapText.get(result)}</p>
             </div>
         </div>
@@ -78,16 +79,17 @@ export default function HistoryWidget({ id, date, type, result, player1Name, pla
                 {!gameInfo && <Loader />}
 
                 {gameInfo && <><div style={{ gap: "70px", marginLeft: "20px" }} className={style["flex"]}>
-                    {result == "win" ? <Victory className={style["icon"]} /> : <Defeat className={style["icon"]} />}
+                    {result == "win" && <Victory className={style["icon"]} />}
+                    {result == "defeat" && <Defeat className={style["icon"]} />}
                     <div className={style.names}>
                         <div className={style["flex"]}>
-                            <p className={style.text}>andrey</p>
+                            <p className={style.text}>{player1Name ?? (type === "ai" ? "Игрок" : "Гость")}</p>
                         </div>
 
                         <p className={style.text}>vs</p>
 
                         <div className={style["flex"]}>
-                            <p className={style.text}>гость</p>
+                            <p className={style.text}>{player2Name ?? (type === "ai" ? "ИИ" : "Гость")}</p>
                         </div>
                     </div>
                 </div>

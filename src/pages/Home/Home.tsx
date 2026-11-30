@@ -6,13 +6,31 @@ import { useEffect, useState } from 'react';
 
 export default function Home() {
 
-    const add = useToast().add
+    const toast = useToast().add
     const [isLogin, setIsLogin] = useState(false)
+    const [isAdmin, setIsAdmin] = useState(false)
+
     useEffect(() => {
-        if(cookie.getCookie("accessToken")){
-            setIsLogin(true)
+        async function checkUserRole() {
+            if (!cookie.getCookie("accessToken")) return
+            try {
+                const response = await fetch(import.meta.env.VITE_SERVER_URL + "/user", {
+                    credentials: "include"
+                })
+                if (!response.ok) {
+                    toast(await response.text(), "error")
+                    return
+                }
+                const user = await response.json()
+                setIsLogin(true)
+                setIsAdmin(user.role === "admin")
+            } catch {
+                toast("Не удалось проверить роль пользователя.", "error")
+            }
         }
-    }, [])
+
+        void checkUserRole()
+    }, [toast])
 
     return (
         <div className={styles.main}>
@@ -22,7 +40,8 @@ export default function Home() {
                 <Button to="/game/pvp">Играть онлайн</Button>
                 <Button to="/leader-board">Зал славы</Button>
                 <Button to="/rules">Правила</Button>
-                <Button to="history">История игр</Button>
+                {isLogin && <Button to="history">История игр</Button>}
+                {isAdmin && <Button to="/admin">Панель администратора</Button>}
                 {!isLogin && <Button to="/register">Войти</Button>}
             </div>
         </div>

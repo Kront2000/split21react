@@ -1,4 +1,4 @@
-import { CSSProperties, StyleHTMLAttributes } from "react";
+import { CSSProperties } from "react";
 import styles from "./Button.module.css"
 import { Link } from "react-router";
 
@@ -11,12 +11,13 @@ interface Props {
     afterIcon?: React.ReactNode
     color?: string
     style?: CSSProperties
+    type?: "button" | "submit"
 }
 
-export default function Button ({onClick, children, to, icon, fit, afterIcon, color="default", style}: Props) {
+export default function Button ({onClick, children, to, icon, fit, afterIcon, color="default", style, type="button"}: Props) {
     if (to) {
         return (<Link to={to} className={styles.button + ' ' + (fit == true ? styles.fit : " ") + ' ' + (color !== "default" ? styles[`${color}-background`] : " ")}>{icon}{children}{afterIcon}</Link>)
     } else {
-        return <button style={style} onClick={onClick} className={styles.button + ' ' + (fit == true ? styles.fit : " ") + ' ' + (color !== "default" ? styles[`${color}-background`] : " ")}>{icon}{children}{afterIcon}</button>
+        return <button type={type} style={style} onClick={onClick} className={styles.button + ' ' + (fit == true ? styles.fit : " ") + ' ' + (color !== "default" ? styles[`${color}-background`] : " ")}>{icon}{children}{afterIcon}</button>
     }
 }

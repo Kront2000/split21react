@@ -14,6 +14,7 @@ import Leaderboard from './pages/Leaderboard/Leaderboard'
 import Toast from '@/src/components/shared/Toast/Toast'
 import Loggin from './pages/Login/Login'
 import History from './pages/History/History'
+import Admin from './pages/Admin/Admin'
 
 
 const router = createBrowserRouter([
@@ -39,6 +40,10 @@ const router = createBrowserRouter([
       {
         path: "/history",
         element: <History />
+      },
+      {
+        path: "/admin",
+        element: <Admin />
       },
       {
         path: "/login",

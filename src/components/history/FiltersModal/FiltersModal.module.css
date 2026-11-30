@@ -36,7 +36,6 @@
 .text {
     color: var(--color-text);
     font-size: 20px;
-
 }
 
 .submit {
@@ -46,7 +45,6 @@
     border-radius: 6px;
     border: 1px rgba(255, 255, 255, 0.316) solid;
     width: fit-content;
-    
 }
 
 .close {
