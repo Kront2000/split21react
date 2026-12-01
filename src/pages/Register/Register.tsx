@@ -4,6 +4,7 @@ import { useNavigate } from "react-router";
 import useToast from '@/src/stores/toast';
 import Field from '@/src/components/form/Field/Field';
 import { Link } from "react-router";
+import { API_BASE_URL } from '@/src/utils/serverUrl';
 
 export default function Register() {
     let navigate = useNavigate();
@@ -24,7 +25,7 @@ export default function Register() {
             setPasswordError("Пароль не должен быть короче 8 символов")
             return
         }
-        let response = await fetch(import.meta.env.VITE_SERVER_URL + "/auth/register", {
+        let response = await fetch(API_BASE_URL + "/auth/register", {
             headers: { 'Content-Type': 'application/json' },
             method: 'post',
             credentials: 'include',
@@ -39,7 +40,7 @@ export default function Register() {
             setLoginError("Пользователь с таким именем уже существует")
         }
         else {
-            toast(await response.text(), "error")
+            toast(responseText, "error")
         }
     }
 

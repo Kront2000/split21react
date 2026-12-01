@@ -6,6 +6,7 @@ import Card from '@/src/components/shared/Card/Card'
 import Loader from '@/src/components/shared/Loader/Loader'
 import useToast from '@/src/stores/toast'
 import Button from '@/src/components/shared/Button/Button'
+import { API_BASE_URL } from '@/src/utils/serverUrl'
 
 interface LeaderList {
     id: number,
@@ -23,7 +24,7 @@ export default function Leaderboard() {
     async function fetchLeader(type: "pvp" | "ai") {
         setLeaderList(undefined)
         try {
-            const response = await fetch(import.meta.env.VITE_SERVER_URL + "/user/score/" + type)
+            const response = await fetch(API_BASE_URL + "/user/score/" + type)
             const responseText = await response.text()
             if (response.ok) {
                 setLeaderList(JSON.parse(responseText))

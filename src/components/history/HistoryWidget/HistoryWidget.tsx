@@ -5,6 +5,7 @@ import DropDown from "../../icons/DropDown"
 import MovesRow from "../MovesRow/MovesRow"
 import Loader from "../../shared/Loader/Loader"
 import Victory from "../../icons/Victory"
+import { API_BASE_URL } from '@/src/utils/serverUrl'
 
 const mapText = new Map([["win", "Победа"], ["defeat", "Поражение"], ["draw", "Ничья"]])
 
@@ -42,7 +43,7 @@ export default function HistoryWidget({ id, date, type, result, player1Name, pla
     async function handleWidgetOpen() {
         setIsOpen(prev => !prev)
         if (!gameInfo) {
-            const data = await fetch(import.meta.env.VITE_SERVER_URL + "/stories/game-moves/" + id)
+            const data = await fetch(API_BASE_URL + "/stories/game-moves/" + id)
             const movesRaw = JSON.parse(await data.text())
             const moves: GameMoves[] = movesRaw.map((move: any) => ({
                 ...move,

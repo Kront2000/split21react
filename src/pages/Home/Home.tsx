@@ -1,4 +1,5 @@
 import useToast from '@/src/stores/toast';
+import { API_BASE_URL } from '@/src/utils/serverUrl'
 import styles from './Home.module.css'
 import Button from '@/src/components/shared/Button/Button';
 import * as cookie from '@/src/utils/cookie';
@@ -14,7 +15,7 @@ export default function Home() {
         async function checkUserRole() {
             if (!cookie.getCookie("accessToken")) return
             try {
-                const response = await fetch(import.meta.env.VITE_SERVER_URL + "/user", {
+                const response = await fetch(API_BASE_URL + "/user", {
                     credentials: "include"
                 })
                 if (!response.ok) {

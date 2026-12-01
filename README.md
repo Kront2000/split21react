@@ -57,7 +57,7 @@ cd split21react
 ```
 VITE_SERVER_URL=http://localhost:8080
 ```
-VITE_SERVER_URL - The address where you launched the server
+`VITE_SERVER_URL` is the server base URL. For Vercel, set it to the Render HTTPS URL (for example, `https://your-service.onrender.com`) and redeploy after changing it. The client derives the WebSocket URL from this value.
 
 4. Run
 ```

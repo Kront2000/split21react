@@ -3,6 +3,7 @@ import styles from './Profile.module.css'
 import { useEffect, useState } from 'react'
 import * as cookie from '@/src/utils/cookie'
 import useToast from '@/src/stores/toast'
+import { API_BASE_URL } from '@/src/utils/serverUrl'
 
 
 interface UserData {
@@ -23,7 +24,7 @@ export default function Profile() {
     async function checkSession(){
         if (cookie.getCookie("accessToken")) {
             setIsLogin(true)
-            const response = await fetch(import.meta.env.VITE_SERVER_URL + "/user", {
+            const response = await fetch(API_BASE_URL + "/user", {
                 credentials: "include"
             })
             if(response.ok){

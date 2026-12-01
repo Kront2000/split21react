@@ -8,10 +8,12 @@ import Enemy from '@/src/components/shared/Enemy/Enemy';
 import GameOverModal from '@/src/components/game/GameOverModal/GameOverModal';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import * as cookie from '@/src/utils/cookie';
+import { getWebSocketUrl } from '@/src/utils/serverUrl';
 import { useNavigate } from 'react-router';
 import LoadingOverModal from '@/src/components/game/LoadingOverModal/LoadingOverModal';
 import where from '@/src/assets/image/where.jpg'
 import useToast from '@/src/stores/toast'
+import { API_BASE_URL } from '@/src/utils/serverUrl'
 import cardAnimation from '@/src/components/shared/Loader/Loader.module.css'
 
 interface Card {
@@ -49,7 +51,7 @@ export default function PVPGame() {
     useEffect(() => {
         console.log(cookie.getCookie("accessToken"))
         console.log(document.cookie)
-        const url = cookie.getCookie("accessToken") ? import.meta.env.VITE_SERVER_URL + "?token=" + cookie.getCookie("accessToken") + "&type=" + type : import.meta.env.VITE_SERVER_URL + "?type=" + type
+        const url = getWebSocketUrl(type, cookie.getCookie("accessToken"))
         let socket = new WebSocket(url)
         wsRef.current = socket
 
@@ -193,7 +195,7 @@ export default function PVPGame() {
         event.preventDefault()
         if (!gameId || !reportReason.trim()) return
         try {
-            const response = await fetch(import.meta.env.VITE_SERVER_URL + "/reports", {
+            const response = await fetch(API_BASE_URL + "/reports", {
                 method: "POST",
                 credentials: "include",
                 headers: { "Content-Type": "application/json" },

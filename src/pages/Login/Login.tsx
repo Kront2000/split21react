@@ -4,6 +4,7 @@ import { useNavigate } from "react-router";
 import useToast from '@/src/stores/toast';
 import Field from '@/src/components/form/Field/Field';
 import { Link } from "react-router";
+import { API_BASE_URL } from '@/src/utils/serverUrl';
 
 export default function Register() {
     let navigate = useNavigate();
@@ -26,12 +27,19 @@ export default function Register() {
             return
         }
 
-        let response = await fetch(import.meta.env.VITE_SERVER_URL + "/auth/login", {
-            headers: { 'Content-Type': 'application/json' },
-            method: 'post',
-            credentials: 'include',
-            body: JSON.stringify({ login: login, password: password })
-        })
+        let response: Response
+        try {
+            response = await fetch(API_BASE_URL + "/auth/login", {
+                headers: { 'Content-Type': 'application/json' },
+                method: 'post',
+                credentials: 'include',
+                body: JSON.stringify({ login: login, password: password })
+            })
+        } catch (error) {
+            console.error("Login request failed", error)
+            toast("Не удалось подключиться к серверу", "error")
+            return
+        }
         const text = await response.text()
         if (response.ok) {
             toast("Успешно вошли", "success")
@@ -42,7 +50,7 @@ export default function Register() {
             setPassword("")
         }
         else {
-            toast(await response.text(), "error")
+            toast(text, "error")
         }
     }
 

@@ -2,6 +2,7 @@ import HistoryWidget from "@/src/components/history/HistoryWidget/HistoryWidget"
 import styles from "./History.module.css"
 import { useEffect, useState } from "react"
 import * as cookie from '@/src/utils/cookie'
+import { API_BASE_URL } from '@/src/utils/serverUrl'
 import useToast from '@/src/stores/toast'
 import Loader from "@/src/components/shared/Loader/Loader"
 import DateRow from "@/src/components/history/DateRow/DateRow"
@@ -49,12 +50,12 @@ export default function Hsitory() {
     async function fetchUserData(filters: Filters) {
         setresultJSX(undefined)
         if (cookie.getCookie("accessToken")) {
-            const user = await fetch(import.meta.env.VITE_SERVER_URL + "/user", {
+            const user = await fetch(API_BASE_URL + "/user", {
                 credentials: "include"
             })
             if (user.ok) {
                 const body = JSON.parse(await user.text()) as UserData
-                const url = new URL(import.meta.env.VITE_SERVER_URL + "/stories/games-of-player/" + body.id)
+                const url = new URL(API_BASE_URL + "/stories/games-of-player/" + body.id)
                 if(filters.type){
                     url.searchParams.set("type", filters.type)
                 }

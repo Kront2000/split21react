@@ -3,6 +3,7 @@ import Button from "@/src/components/shared/Button/Button"
 import Loader from "@/src/components/shared/Loader/Loader"
 import DateRow from "@/src/components/history/DateRow/DateRow"
 import useToast from "@/src/stores/toast"
+import { API_BASE_URL } from "@/src/utils/serverUrl"
 import type { Game } from "@/src/pages/History/History"
 import styles from "./Admin.module.css"
 
@@ -29,7 +30,7 @@ interface Report {
     game: { id: number; started_at: string }
 }
 
-const serverUrl = import.meta.env.VITE_SERVER_URL
+const serverUrl = API_BASE_URL
 
 export default function Admin() {
     const toast = useToast().add
