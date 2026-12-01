@@ -1,7 +1,6 @@
 import HistoryWidget from "@/src/components/history/HistoryWidget/HistoryWidget"
 import styles from "./History.module.css"
 import { useEffect, useState } from "react"
-import * as cookie from '@/src/utils/cookie'
 import { API_BASE_URL } from '@/src/utils/serverUrl'
 import useToast from '@/src/stores/toast'
 import Loader from "@/src/components/shared/Loader/Loader"
@@ -49,57 +48,58 @@ export default function Hsitory() {
 
     async function fetchUserData(filters: Filters) {
         setresultJSX(undefined)
-        if (cookie.getCookie("accessToken")) {
-            const user = await fetch(API_BASE_URL + "/user", {
-                credentials: "include"
-            })
-            if (user.ok) {
-                const body = JSON.parse(await user.text()) as UserData
-                const url = new URL(API_BASE_URL + "/stories/games-of-player/" + body.id)
-                if(filters.type){
-                    url.searchParams.set("type", filters.type)
-                }
-                if(filters.result){
-                    url.searchParams.set("result", filters.result)
-                }
-                if(filters.to){
-                    url.searchParams.set("to", filters.to)
-                }
-                if(filters.from){
-                    url.searchParams.set("from", filters.from)
-                }
-                const data = await fetch(url)
-                console.log(url)
-                console.log(data)
-                console.log(filters)
-                const history = JSON.parse(await data.text())
-                const games: Game[] = history.map((game: any) => ({
-                    ...game,
-                    result: game.winner_id?.login === "Ничья"
-                        ? "draw"
-                        : game.winner_id?.login === body.login
-                            ? "win"
-                            : "defeat",
-                    ended_at: game.ended_at ? new Date(game.ended_at) : null,
-                }))
-                const map: GamesByDate = new Map()
-                games.map((game) => {
-                    if (game.ended_at) {
-                        const prev = map.get(game.ended_at.getDate() + " " + game.ended_at.getMonth() + " " + game.ended_at.getFullYear())
-                        if (prev) {
-                            prev.push(game)
-                        } else {
-                            map.set(game.ended_at.getDate() + " " + game.ended_at.getMonth() + " " + game.ended_at.getFullYear(), [game])
-                        }
+        const user = await fetch(API_BASE_URL + "/user", {
+            credentials: "include"
+        })
+        if (user.ok) {
+            const body = JSON.parse(await user.text()) as UserData
+            const url = new URL(API_BASE_URL + "/stories/games-of-player/" + body.id)
+            if (filters.type) {
+                url.searchParams.set("type", filters.type)
+            }
+            if (filters.result) {
+                url.searchParams.set("result", filters.result)
+            }
+            if (filters.to) {
+                url.searchParams.set("to", filters.to)
+            }
+            if (filters.from) {
+                url.searchParams.set("from", filters.from)
+            }
+            const data = await fetch(url)
+            console.log(url)
+            console.log(data)
+            console.log(filters)
+            const history = JSON.parse(await data.text())
+            const games: Game[] = history.map((game: any) => ({
+                ...game,
+                result: game.winner_id?.login === "Ничья"
+                    ? "draw"
+                    : game.winner_id?.login === body.login
+                        ? "win"
+                        : "defeat",
+                ended_at: game.ended_at ? new Date(game.ended_at) : null,
+            }))
+            const map: GamesByDate = new Map()
+            games.map((game) => {
+                if (game.ended_at) {
+                    const prev = map.get(game.ended_at.getDate() + " " + game.ended_at.getMonth() + " " + game.ended_at.getFullYear())
+                    if (prev) {
+                        prev.push(game)
+                    } else {
+                        map.set(game.ended_at.getDate() + " " + game.ended_at.getMonth() + " " + game.ended_at.getFullYear(), [game])
                     }
-                })
-                console.log(map)
-                const resultJSX: React.JSX.Element[] = []
-                for (let date of map) {
-                    resultJSX.push(<DateRow games={date[1]} key={date[0]} />)
                 }
-                setresultJSX(resultJSX)
-            } else {
+            })
+            console.log(map)
+            const resultJSX: React.JSX.Element[] = []
+            for (let date of map) {
+                resultJSX.push(<DateRow games={date[1]} key={date[0]} />)
+            }
+            setresultJSX(resultJSX)
+        } else {
+            setresultJSX([])
+            if (user.status !== 401) {
                 toast(await user.text(), "error")
             }
         }

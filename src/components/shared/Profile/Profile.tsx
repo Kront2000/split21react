@@ -1,7 +1,6 @@
 import Button from '@/src/components/shared/Button/Button'
 import styles from './Profile.module.css'
 import { useEffect, useState } from 'react'
-import * as cookie from '@/src/utils/cookie'
 import useToast from '@/src/stores/toast'
 import { API_BASE_URL } from '@/src/utils/serverUrl'
 import avatar from '@/src/assets/image/avatar.png'
@@ -22,18 +21,25 @@ export default function Profile() {
     const [isLogin, setIsLogin] = useState(false)
     const [playerData, setPlayerData] = useState<UserData>()
 
-    async function checkSession(){
-        if (cookie.getCookie("accessToken")) {
-            setIsLogin(true)
+    async function checkSession() {
+        try {
             const response = await fetch(API_BASE_URL + "/user", {
                 credentials: "include"
             })
-            if(response.ok){
-                const body = JSON.parse(await response.text()) as UserData
-                setPlayerData(body)
-            } else {
-                toast(await response.text(), "error")
+            if (response.status === 401) {
+                setIsLogin(false)
+                setPlayerData(undefined)
+                return
             }
+            if (!response.ok) {
+                toast(await response.text(), "error")
+                return
+            }
+            const body = await response.json() as UserData
+            setPlayerData(body)
+            setIsLogin(true)
+        } catch {
+            toast("Не удалось проверить авторизацию.", "error")
         }
     }
 
@@ -48,9 +54,21 @@ export default function Profile() {
         setIsOpen((prev) => !prev);
     }
 
-    function logOut(){
-        cookie.deleteCoockie("accessToken")
-        setIsLogin(false)
+    async function logOut() {
+        try {
+            const response = await fetch(API_BASE_URL + "/auth/logout", {
+                method: "POST",
+                credentials: "include"
+            })
+            if (!response.ok) {
+                toast(await response.text(), "error")
+                return
+            }
+            setIsLogin(false)
+            setPlayerData(undefined)
+        } catch {
+            toast("Не удалось выйти из аккаунта.", "error")
+        }
     }
 
     return (

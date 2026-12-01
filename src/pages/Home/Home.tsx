@@ -2,7 +2,6 @@ import useToast from '@/src/stores/toast';
 import { API_BASE_URL } from '@/src/utils/serverUrl'
 import styles from './Home.module.css'
 import Button from '@/src/components/shared/Button/Button';
-import * as cookie from '@/src/utils/cookie';
 import { useEffect, useState } from 'react';
 
 export default function Home() {
@@ -13,11 +12,15 @@ export default function Home() {
 
     useEffect(() => {
         async function checkUserRole() {
-            if (!cookie.getCookie("accessToken")) return
             try {
                 const response = await fetch(API_BASE_URL + "/user", {
                     credentials: "include"
                 })
+                if (response.status === 401) {
+                    setIsLogin(false)
+                    setIsAdmin(false)
+                    return
+                }
                 if (!response.ok) {
                     toast(await response.text(), "error")
                     return
