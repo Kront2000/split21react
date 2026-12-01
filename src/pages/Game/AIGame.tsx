@@ -7,7 +7,6 @@ import Exit from '@/src/components/icons/Exit';
 import Enemy from '@/src/components/shared/Enemy/Enemy';
 import GameOverModal from '@/src/components/game/GameOverModal/GameOverModal';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import * as cookie from '@/src/utils/cookie';
 import { getWebSocketUrl } from '@/src/utils/serverUrl';
 import { useNavigate } from 'react-router';
 import LoadingOverModal from '@/src/components/game/LoadingOverModal/LoadingOverModal';
@@ -38,9 +37,7 @@ export default function PVPGame() {
     }
 
     useEffect(() => {
-        console.log(cookie.getCookie("accessToken"))
-        console.log(document.cookie)
-        const url = getWebSocketUrl(type, cookie.getCookie("accessToken"))
+        const url = getWebSocketUrl(type)
         let socket = new WebSocket(url)
         wsRef.current = socket
 
