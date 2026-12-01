@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import * as cookie from '@/src/utils/cookie'
 import useToast from '@/src/stores/toast'
 import { API_BASE_URL } from '@/src/utils/serverUrl'
+import avatar from '@/src/assets/image/avatar.png'
 
 
 interface UserData {
@@ -56,7 +57,7 @@ export default function Profile() {
         <div className={styles.wrapper + " " + (!isLogin ? styles.hidden : " ")}>
             <div className={styles["avatar-and-name"]}>
                 <div onClick={handleClick} className={styles.avatar}>
-                    <img src="src/assets/image/avatar.png" className={styles.avatar__image} alt="" />
+                    <img src={avatar} className={styles.avatar__image} alt="" />
                 </div>
 
                 <p className={styles.name + " " + (isOpen ? " " : styles["name--hidden"])}>{playerData?.login}</p>
