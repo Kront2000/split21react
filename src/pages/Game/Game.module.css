@@ -24,6 +24,12 @@
     border: 0.2px solid rgba(255, 255, 255, 0.107);
 }
 
+@media (max-width: 600px) {
+    .game-palce {
+        scale: 0.94;
+    }
+}
+
 .user-zone{
     width: 100%;
     background: rgba(0, 0, 0, 0);
